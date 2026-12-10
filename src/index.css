@@ -4,12 +4,18 @@
 @import "./design/tokens.css";
 /* Design pack slot: applying a pack fills src/pack/ and its pack.css wins. */
 @import "./pack/pack.css";
+/* Night desk: the approved app direction, layered over the pack. */
+@import "./pack/night.css";
 
 body {
-  background-color: var(--background);
-  color: var(--text);
+  background-color: var(--bg, var(--background));
+  color: var(--text, var(--text-primary));
   font-family: var(--font-body-family);
   -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
 }
 
 /* Reduced motion: every transition collapses to an instant state change.

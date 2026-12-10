@@ -1,8 +1,17 @@
 {
-  "name": "after-hours",
-  "short_name": "after-hours",
+  "name": "Afterhours",
+  "short_name": "Afterhours",
+  "description": "The night desk for tokenized stocks on Solana.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#F6F9FA",
-  "theme_color": "#F6F9FA"
+  "background_color": "#0B0A09",
+  "theme_color": "#0B0A09",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

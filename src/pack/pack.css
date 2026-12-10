@@ -1,1 +1,695 @@
-/* No design pack applied yet. Applying one (blueprint approval) fills src/pack/. */
+/* Verity Glow — design pack stylesheet. Measured from the reference
+   screens (.caide/design-pack/references). Use these utilities, never raw
+   values. Imported after src/design/tokens.css so these variables win. */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/pack/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/pack/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/pack/inter-latin-600-normal.woff2") format("woff2");
+}
+
+:root,
+:root.dark,
+:root.light {
+  color-scheme: dark;
+  --background: #090b0c;
+  --background-alt: #0c0f10;
+  --surface: #111416;
+  --surface-raised: #151a1c;
+  --border: #1b2224;
+  --text-primary: #edf1f2;
+  --text-muted: #8f9b9e;
+  --text-faint: #5b6669;
+  --accent: #22c7e0;
+  --on-accent: #04191d;
+  --accent-soft: #0d2c31;
+  --text: var(--text-primary);
+  --muted: var(--text-muted);
+  --font-display-family: "Inter", system-ui, sans-serif;
+  --font-body-family: "Inter", system-ui, sans-serif;
+
+  --container: 1184px;
+  --gutter: clamp(18px, 2.8vw, 32px);
+  --section-y: clamp(84px, 11.2vw, 162px);
+  --marquee-gap: 56px;
+  --motion-press: 150ms;
+  --motion-reveal: 700ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@theme inline {
+  --color-void: #090b0c;
+  --color-void-2: #0c0f10;
+  --color-panel: #111416;
+  --color-panel-2: #151a1c;
+  --color-rule: #1b2224;
+  --color-rule-2: #262e31;
+  --color-snow: #edf1f2;
+  --color-dim: #9aa6a8;
+  --color-fade: #748084;
+  --color-faint: #5b6669;
+  --color-cyan: #22c7e0;
+  --color-cyan-soft: #a9eef7;
+  --color-cyan-deep: #0d8ea3;
+  --color-signal: #63e6a8;
+  --color-warn: #f0b45c;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --radius-chip: 10px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+
+  --shadow-panel: 0 40px 100px -50px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-float: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 40px 120px -40px rgba(34, 199, 224, 0.35);
+}
+
+html,
+body {
+  background: #090b0c;
+  color: #edf1f2;
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* ---------------------------------------------------------------------
+     Light-bar curtain. Every glow in the pack is this: a cyan haze, a low
+     bloom, and three masked fields of 1px vertical bars. The masks are
+     radial gradients anchored below the bottom edge, so bar heights fall
+     off into a soft rolling silhouette — no images, no blur filters.
+     --------------------------------------------------------------------- */
+  .pack-curtain {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: transparent;
+  }
+  .pack-curtain > span {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .pack-curtain__wash {
+    z-index: 0;
+    background:
+      radial-gradient(56% 46% at 82% 98%, rgba(34, 199, 224, 0.36), transparent 78%),
+      radial-gradient(34% 34% at 100% 88%, rgba(34, 199, 224, 0.32), transparent 74%),
+      radial-gradient(34% 28% at 45% 102%, rgba(24, 160, 184, 0.2), transparent 76%);
+  }
+  .pack-curtain--hero .pack-curtain__wash {
+    background:
+      radial-gradient(18% 22% at 80% 99%, rgba(120, 244, 255, 0.34), transparent 78%),
+      radial-gradient(66% 54% at 80% 96%, rgba(34, 199, 224, 0.5), transparent 80%),
+      radial-gradient(40% 42% at 99% 86%, rgba(34, 199, 224, 0.46), transparent 76%),
+      radial-gradient(36% 34% at 46% 102%, rgba(24, 160, 184, 0.24), transparent 78%);
+  }
+  .pack-curtain__haze {
+    z-index: 0;
+    background:
+      radial-gradient(40% 46% at var(--bar-x, 66%) 78%, rgba(34, 199, 224, 0.22), transparent 72%),
+      radial-gradient(58% 38% at 62% 100%, rgba(34, 199, 224, 0.18), transparent 74%),
+      radial-gradient(24% 30% at 78% 96%, rgba(160, 249, 255, 0.14), transparent 70%),
+      radial-gradient(54% 34% at 30% 94%, rgba(16, 111, 134, 0.16), transparent 76%);
+  }
+  .pack-curtain__flare {
+    z-index: 1;
+    background:
+      radial-gradient(26% 30% at 77% 99%, rgba(150, 250, 255, 0.55), transparent 70%),
+      linear-gradient(
+        to top,
+        rgba(34, 199, 224, 0.42) 0%,
+        rgba(34, 199, 224, 0.16) 18%,
+        rgba(34, 199, 224, 0.04) 42%,
+        transparent 62%
+      );
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(
+      74% 100% at 68% 100%,
+      #000 8%,
+      rgba(0, 0, 0, 0.65) 48%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      74% 100% at 68% 100%,
+      #000 8%,
+      rgba(0, 0, 0, 0.65) 48%,
+      transparent 80%
+    );
+  }
+  .pack-curtain__beam {
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      rgba(150, 250, 255, 0.5),
+      rgba(34, 199, 224, 0.12) 52%,
+      rgba(34, 199, 224, 0) 82%
+    );
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(
+      16% 82% at 78% 102%,
+      #000 6%,
+      rgba(0, 0, 0, 0.55) 52%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      16% 82% at 78% 102%,
+      #000 6%,
+      rgba(0, 0, 0, 0.55) 52%,
+      transparent 78%
+    );
+  }
+  .pack-curtain__shaft {
+    z-index: 1;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 19px,
+        rgba(34, 199, 224, 0.11) 19px 27px,
+        transparent 27px 45px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 31px,
+        rgba(160, 250, 255, 0.07) 31px 36px,
+        transparent 36px 61px
+      );
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(
+      62% 84% at 82% 94%,
+      #000 8%,
+      rgba(0, 0, 0, 0.55) 46%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      62% 84% at 82% 94%,
+      #000 8%,
+      rgba(0, 0, 0, 0.55) 46%,
+      transparent 80%
+    );
+  }
+  .pack-curtain__bars {
+    z-index: 2;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(214, 254, 255, 0.85) 0 2px,
+      rgba(34, 199, 224, 0.6) 2px 5px,
+      transparent 5px var(--bar-gap, 12px)
+    );
+    opacity: var(--bar-opacity, 0.92);
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(
+      120% 100% at var(--bar-x, 68%) 118%,
+      #000 18%,
+      rgba(0, 0, 0, 0.86) 42%,
+      rgba(0, 0, 0, 0.4) 62%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      120% 100% at var(--bar-x, 68%) 118%,
+      #000 18%,
+      rgba(0, 0, 0, 0.86) 42%,
+      rgba(0, 0, 0, 0.4) 62%,
+      transparent 80%
+    );
+  }
+  .pack-curtain__bars--fine {
+    z-index: 3;
+    --bar-gap: 21px;
+    --bar-opacity: 0.5;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(214, 254, 255, 0.85) 0 2px,
+      transparent 2px 21px
+    );
+    -webkit-mask-image: radial-gradient(
+      56% 86% at 82% 104%,
+      #000 10%,
+      rgba(0, 0, 0, 0.7) 46%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      56% 86% at 82% 104%,
+      #000 10%,
+      rgba(0, 0, 0, 0.7) 46%,
+      transparent 78%
+    );
+  }
+  .pack-curtain__bars--low {
+    z-index: 2;
+    --bar-gap: 10px;
+    --bar-opacity: 0.32;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(176, 244, 252, 0.5) 0 1px,
+      transparent 1px 10px
+    );
+    -webkit-mask-image: radial-gradient(
+      44% 70% at 24% 118%,
+      #000 10%,
+      rgba(0, 0, 0, 0.6) 44%,
+      transparent 76%
+    );
+    mask-image: radial-gradient(
+      44% 70% at 24% 118%,
+      #000 10%,
+      rgba(0, 0, 0, 0.6) 44%,
+      transparent 76%
+    );
+  }
+
+  /* Hero: full-bleed, tallest, brightest right of centre. */
+  .pack-curtain--hero .pack-curtain__bars--low {
+    --bar-opacity: 0.2;
+  }
+  .pack-curtain--hero {
+    --bar-x: 78%;
+    --bar-gap: 12px;
+    height: 100%;
+  }
+  .pack-curtain--hero .pack-curtain__haze {
+    background:
+      radial-gradient(54% 62% at 76% 58%, rgba(26, 170, 196, 0.3), transparent 80%),
+      radial-gradient(40% 46% at 82% 76%, rgba(34, 199, 224, 0.4), transparent 76%),
+      radial-gradient(32% 36% at 100% 82%, rgba(34, 199, 224, 0.32), transparent 74%),
+      radial-gradient(46% 30% at 82% 102%, rgba(34, 199, 224, 0.26), transparent 74%),
+      radial-gradient(18% 24% at 84% 92%, rgba(186, 253, 255, 0.28), transparent 70%),
+      radial-gradient(40% 24% at 22% 100%, rgba(15, 106, 128, 0.16), transparent 76%);
+  }
+  .pack-curtain--hero .pack-curtain__beam {
+    -webkit-mask-image: radial-gradient(
+      15% 88% at 84% 106%,
+      #000 8%,
+      rgba(0, 0, 0, 0.65) 54%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      15% 88% at 84% 106%,
+      #000 8%,
+      rgba(0, 0, 0, 0.65) 54%,
+      transparent 80%
+    );
+  }
+  .pack-curtain--hero .pack-curtain__flare {
+    background:
+      radial-gradient(26% 30% at 84% 102%, rgba(170, 252, 255, 0.62), transparent 70%),
+      linear-gradient(
+        to top,
+        rgba(34, 199, 224, 0.32) 0%,
+        rgba(34, 199, 224, 0.12) 20%,
+        rgba(34, 199, 224, 0.02) 46%,
+        transparent 64%
+      );
+  }
+  .pack-curtain--hero .pack-curtain__bars {
+    -webkit-mask-image: radial-gradient(
+      70% 80% at 82% 104%,
+      #000 42%,
+      rgba(0, 0, 0, 0.82) 54%,
+      rgba(0, 0, 0, 0.3) 70%,
+      transparent 88%
+    );
+    mask-image: radial-gradient(
+      70% 80% at 82% 104%,
+      #000 42%,
+      rgba(0, 0, 0, 0.82) 54%,
+      rgba(0, 0, 0, 0.3) 70%,
+      transparent 88%
+    );
+  }
+  .pack-curtain--hero .pack-curtain__bars--fine {
+    -webkit-mask-image: radial-gradient(
+      44% 94% at 84% 106%,
+      #000 12%,
+      rgba(0, 0, 0, 0.72) 44%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      44% 94% at 84% 106%,
+      #000 12%,
+      rgba(0, 0, 0, 0.72) 44%,
+      transparent 78%
+    );
+  }
+  .pack-curtain--hero .pack-curtain__shaft {
+    -webkit-mask-image: radial-gradient(
+      58% 86% at 84% 100%,
+      #000 8%,
+      rgba(0, 0, 0, 0.55) 48%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      58% 86% at 84% 100%,
+      #000 8%,
+      rgba(0, 0, 0, 0.55) 48%,
+      transparent 80%
+    );
+  }
+
+  /* Card top art: shorter, cooler, still anchored at the bottom. */
+  .pack-curtain--card {
+    --bar-x: 58%;
+    --bar-opacity: 0.72;
+  }
+  .pack-curtain--card .pack-curtain__haze {
+    background:
+      radial-gradient(40% 44% at var(--bar-x, 58%) 54%, rgba(34, 199, 224, 0.4), transparent 72%),
+      radial-gradient(64% 62% at var(--bar-x, 58%) 58%, rgba(34, 199, 224, 0.22), transparent 78%),
+      radial-gradient(40% 30% at 30% 76%, rgba(34, 199, 224, 0.16), transparent 76%);
+  }
+  .pack-curtain--card .pack-curtain__wash {
+    background:
+      radial-gradient(46% 40% at var(--bar-x, 58%) 58%, rgba(34, 199, 224, 0.38), transparent 78%),
+      radial-gradient(30% 26% at 82% 64%, rgba(34, 199, 224, 0.26), transparent 74%);
+  }
+  .pack-curtain--card .pack-curtain__shaft {
+    -webkit-mask-image: radial-gradient(
+      46% 56% at var(--bar-x, 58%) 56%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 48%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      46% 56% at var(--bar-x, 58%) 56%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 48%,
+      transparent 80%
+    );
+  }
+  .pack-curtain--card .pack-curtain__flare {
+    background:
+      radial-gradient(28% 24% at 62% 58%, rgba(170, 252, 255, 0.32), transparent 70%),
+      linear-gradient(
+        to top,
+        rgba(34, 199, 224, 0.16),
+        rgba(34, 199, 224, 0.06) 40%,
+        transparent 68%
+      );
+  }
+  .pack-curtain--card .pack-curtain__bars {
+    -webkit-mask-image: radial-gradient(
+      64% 82% at var(--bar-x, 58%) 58%,
+      #000 12%,
+      rgba(0, 0, 0, 0.66) 46%,
+      rgba(0, 0, 0, 0.18) 70%,
+      transparent 88%
+    );
+    mask-image: radial-gradient(
+      64% 82% at var(--bar-x, 58%) 58%,
+      #000 12%,
+      rgba(0, 0, 0, 0.66) 46%,
+      rgba(0, 0, 0, 0.18) 70%,
+      transparent 88%
+    );
+  }
+  .pack-curtain--card .pack-curtain__beam {
+    -webkit-mask-image: radial-gradient(
+      22% 50% at var(--bar-x, 58%) 58%,
+      #000 6%,
+      rgba(0, 0, 0, 0.5) 52%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      22% 50% at var(--bar-x, 58%) 58%,
+      #000 6%,
+      rgba(0, 0, 0, 0.5) 52%,
+      transparent 80%
+    );
+  }
+
+  /* Tall feature card: one bright shaft low in the frame. */
+  .pack-curtain--tall {
+    --bar-x: 52%;
+    --bar-opacity: 0.84;
+  }
+  .pack-curtain--tall .pack-curtain__haze {
+    background:
+      radial-gradient(42% 34% at 58% 56%, rgba(34, 199, 224, 0.62), transparent 72%),
+      radial-gradient(70% 58% at 55% 58%, rgba(34, 199, 224, 0.3), transparent 78%),
+      radial-gradient(78% 26% at 52% 100%, rgba(143, 244, 255, 0.14), transparent 74%);
+  }
+  .pack-curtain--tall .pack-curtain__bars {
+    -webkit-mask-image: radial-gradient(
+      64% 88% at 56% 56%,
+      #000 18%,
+      rgba(0, 0, 0, 0.68) 46%,
+      rgba(0, 0, 0, 0.2) 68%,
+      transparent 82%
+    );
+    mask-image: radial-gradient(
+      64% 88% at 56% 56%,
+      #000 18%,
+      rgba(0, 0, 0, 0.68) 46%,
+      rgba(0, 0, 0, 0.2) 68%,
+      transparent 82%
+    );
+  }
+  .pack-curtain--tall .pack-curtain__beam {
+    background: linear-gradient(
+      to top,
+      rgba(130, 246, 255, 0.3),
+      rgba(130, 246, 255, 0.48) 42%,
+      rgba(34, 199, 224, 0.06) 74%,
+      transparent 92%
+    );
+    -webkit-mask-image: radial-gradient(
+      20% 62% at 58% 58%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 52%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      20% 62% at 58% 58%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 52%,
+      transparent 78%
+    );
+  }
+  .pack-curtain--tall .pack-curtain__flare {
+    background:
+      radial-gradient(30% 26% at 58% 60%, rgba(150, 250, 255, 0.24), transparent 70%),
+      linear-gradient(
+        to top,
+        rgba(34, 199, 224, 0.16),
+        rgba(34, 199, 224, 0.06) 42%,
+        transparent 70%
+      );
+  }
+  .pack-curtain--tall .pack-curtain__bars--low {
+    display: none;
+  }
+
+  /* Platform panel: glow leaks from behind the console at the right edge. */
+  .pack-curtain--panel {
+    --bar-x: 80%;
+    --bar-opacity: 0.52;
+  }
+  .pack-curtain--panel .pack-curtain__wash {
+    background:
+      radial-gradient(26% 54% at 98% 52%, rgba(34, 199, 224, 0.34), transparent 76%),
+      radial-gradient(56% 28% at 86% 102%, rgba(34, 199, 224, 0.12), transparent 78%);
+  }
+  .pack-curtain--panel .pack-curtain__haze {
+    background:
+      radial-gradient(22% 50% at 99% 52%, rgba(34, 199, 224, 0.4), transparent 72%),
+      radial-gradient(40% 24% at 94% 94%, rgba(34, 199, 224, 0.16), transparent 74%);
+  }
+  .pack-curtain--panel .pack-curtain__bars {
+    -webkit-mask-image: radial-gradient(
+      30% 92% at 101% 58%,
+      #000 12%,
+      rgba(0, 0, 0, 0.6) 48%,
+      rgba(0, 0, 0, 0.18) 70%,
+      transparent 86%
+    );
+    mask-image: radial-gradient(
+      30% 92% at 101% 58%,
+      #000 12%,
+      rgba(0, 0, 0, 0.6) 48%,
+      rgba(0, 0, 0, 0.18) 70%,
+      transparent 86%
+    );
+  }
+  .pack-curtain--panel .pack-curtain__beam {
+    -webkit-mask-image: radial-gradient(
+      8% 78% at 100% 58%,
+      #000 12%,
+      rgba(0, 0, 0, 0.5) 55%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      8% 78% at 100% 58%,
+      #000 12%,
+      rgba(0, 0, 0, 0.5) 55%,
+      transparent 80%
+    );
+  }
+  .pack-curtain--panel .pack-curtain__bars--low {
+    --bar-opacity: 0.12;
+    -webkit-mask-image: radial-gradient(
+      50% 60% at 48% 112%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 44%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      50% 60% at 48% 112%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 44%,
+      transparent 78%
+    );
+  }
+
+  /* CTA cascade: light bars falling down-right behind the copy. */
+  .pack-curtain--cascade {
+    --bar-x: 63%;
+    --bar-gap: 8px;
+    --bar-opacity: 0.66;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 20%,
+      #000 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 84%, transparent 100%);
+  }
+  .pack-curtain--cascade .pack-curtain__bars {
+    inset: -18% -4% -8% 14%;
+    transform: skewX(-13deg);
+    -webkit-mask-image: radial-gradient(
+      54% 74% at 56% 38%,
+      #000 8%,
+      rgba(0, 0, 0, 0.82) 38%,
+      rgba(0, 0, 0, 0.28) 64%,
+      transparent 84%
+    );
+    mask-image: radial-gradient(
+      54% 74% at 56% 38%,
+      #000 8%,
+      rgba(0, 0, 0, 0.82) 38%,
+      rgba(0, 0, 0, 0.28) 64%,
+      transparent 84%
+    );
+  }
+  .pack-curtain--cascade .pack-curtain__bars--fine {
+    inset: -18% -4% -8% 24%;
+    transform: skewX(-13deg);
+    --bar-opacity: 0.36;
+  }
+  .pack-curtain--cascade .pack-curtain__bars--low {
+    display: none;
+  }
+  .pack-curtain--cascade .pack-curtain__wash {
+    background:
+      radial-gradient(36% 36% at 58% 40%, rgba(34, 199, 224, 0.34), transparent 78%),
+      radial-gradient(60% 30% at 64% 18%, rgba(34, 199, 224, 0.36), transparent 76%),
+      radial-gradient(50% 30% at 64% 78%, rgba(34, 199, 224, 0.26), transparent 78%);
+  }
+  .pack-curtain--cascade .pack-curtain__haze {
+    background:
+      radial-gradient(38% 36% at 58% 28%, rgba(34, 199, 224, 0.4), transparent 72%),
+      radial-gradient(52% 28% at 66% 8%, rgba(146, 246, 255, 0.24), transparent 74%),
+      radial-gradient(50% 30% at 62% 82%, rgba(34, 199, 224, 0.24), transparent 74%);
+  }
+  .pack-curtain--cascade .pack-curtain__shaft {
+    background: repeating-linear-gradient(
+      100deg,
+      transparent 0 26px,
+      rgba(34, 199, 224, 0.1) 26px 36px,
+      transparent 36px 70px
+    );
+    -webkit-mask-image: radial-gradient(
+      40% 54% at 58% 44%,
+      #000 8%,
+      rgba(0, 0, 0, 0.45) 48%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      40% 54% at 58% 44%,
+      #000 8%,
+      rgba(0, 0, 0, 0.45) 48%,
+      transparent 78%
+    );
+  }
+  .pack-curtain--cascade .pack-curtain__beam {
+    background: linear-gradient(
+      to bottom,
+      rgba(150, 250, 255, 0.3),
+      rgba(120, 244, 255, 0.42) 36%,
+      rgba(34, 199, 224, 0.08) 68%,
+      transparent 90%
+    );
+    -webkit-mask-image: radial-gradient(
+      18% 54% at 58% 40%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 50%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      18% 54% at 58% 40%,
+      #000 8%,
+      rgba(0, 0, 0, 0.5) 50%,
+      transparent 78%
+    );
+  }
+
+  /* Fine vertical light-lines behind the very top of the page. */
+  .pack-top-lines {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 200px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(198, 253, 255, 0.075) 0 1px,
+      transparent 1px 9px
+    );
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  /* Frosted agent console. The only backdrop blur in the pack. */
+  .pack-glass {
+    background: linear-gradient(180deg, rgba(18, 23, 25, 0.94), rgba(9, 12, 13, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      0 30px 70px -30px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Popular plan: cyan bloom from the top edge, no drop shadow. */
+  .pack-plan-glow {
+    background:
+      radial-gradient(80% 46% at 50% -6%, rgba(34, 199, 224, 0.16), transparent 70%), #111416;
+  }
+
+  /* Footer: one dim cyan pool in the far corner. */
+  .pack-footer-glow {
+    background:
+      radial-gradient(34% 60% at 8% 0%, rgba(34, 199, 224, 0.1), transparent 72%), #07090a;
+  }
+
+  /* Small cyan status dot with halo. */
+  .pack-dot {
+    box-shadow: 0 0 0 3px rgba(34, 199, 224, 0.12);
+  }
+}
